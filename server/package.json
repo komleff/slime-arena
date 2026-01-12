@@ -9,8 +9,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "start:meta": "node dist/meta/server.js",
-    "db:migrate": "ts-node src/db/migrate.ts",
-    "test": "npm run build && node tests/determinism.test.js && node tests/orb-bite.test.js && node tests/arena-generation.test.js"
+    "db:migrate": "node dist/server/src/db/migrate.js",
+    "test": "cd .. && npm run build --workspace=shared && cd server && npm run build && node tests/determinism.test.js && node tests/orb-bite.test.js && node tests/arena-generation.test.js"
   },
   "dependencies": {
     "@colyseus/monitor": "^0.15.0",
