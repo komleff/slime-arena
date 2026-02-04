@@ -3,7 +3,7 @@
  */
 import { signal } from '@preact/signals';
 import { getTotpSetup, verifyTotp, logout, ApiError } from '../api/client';
-import { totpRequired } from '../auth/signals';
+import { totpRequired, setTotpRequired } from '../auth/signals';
 
 /** Состояние настройки 2FA */
 const totpSetupData = signal<{ secret: string; qrCodeUrl: string } | null>(null);
