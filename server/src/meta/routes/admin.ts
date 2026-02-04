@@ -16,7 +16,7 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import QRCode from 'qrcode';
 import { getPostgresPool } from '../../db/pool';
-import { rateLimit } from '../middleware/rateLimiter';
+import { rateLimit, totpRateLimiter } from '../middleware/rateLimiter';
 import { logAction, getAuditLogs } from '../services/auditService';
 import {
   requireAdminAuth,
@@ -66,23 +66,23 @@ function getClientIP(req: Request): string {
 const REFRESH_COOKIE_NAME = 'refresh_token';
 const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60; // 7 days in seconds
 
+// P2-1: Общие опции cookie вынесены в константу
+const REFRESH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+  path: '/api/v1/admin',
+};
+
 function setRefreshCookie(res: Response, token: string): void {
   res.cookie(REFRESH_COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/api/v1/admin',
+    ...REFRESH_COOKIE_OPTIONS,
     maxAge: REFRESH_COOKIE_MAX_AGE * 1000, // cookie maxAge is in ms
   });
 }
 
 function clearRefreshCookie(res: Response): void {
-  res.clearCookie(REFRESH_COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/api/v1/admin',
-  });
+  res.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTIONS);
 }
 
 // ============================================================================
